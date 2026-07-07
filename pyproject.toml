@@ -1,0 +1,21 @@
+[project]
+name = "crazyflie-stl-experiments"
+version = "0.1.0"
+description = "Reach-avoid fan-disturbance study: pdSTL planning flown on a Crazyflie"
+requires-python = ">=3.11"
+# The two libraries are pinned as git submodules under libs/ (see .gitmodules),
+# not installed from PyPI, so their exact commits are reproducible. Runtime deps
+# below are what the experiment layer itself needs on top of the libraries.
+dependencies = [
+    "numpy",
+    "pyyaml",
+    "torch",   # pdSTL planner (autograd)
+    "cflib",   # Crazyflie radio (hardware runs only)
+]
+
+[tool.setuptools.packages.find]
+include = ["cfstl*"]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"

@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+env/
+.env
+.DS_Store
+.idea/
+.vscode/
+*.swp
+.mypy_cache/
+.pytest_cache/
+cache/
+
+# Keep committed: data/hardware_logs (calibration input), logs/ (dataset),
+# waypoints/ (JSON handoff), configs/. Nothing here excludes them.

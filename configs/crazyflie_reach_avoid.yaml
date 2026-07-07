@@ -1,0 +1,64 @@
+# Crazyflie reach-avoid mission — the real hardware experiment.
+#
+# This is NOT the generic 2D sim. It reproduces the fan-disturbance study:
+#   - fixed-altitude (z = Z_HEIGHT) flight, so 2D (x, y) planning is exact
+#   - two conditions flown for comparison:
+#       deterministic -> the raw sine path (no optimisation)
+#       pdstl         -> the pdSTL uncertainty-optimised path
+#   - flown under a fan at levels 0 / 6 / 12 / 18 (physical; metadata only here)
+#
+# The planner produces a small list of (x, y, z) WAYPOINTS. The irobot flight
+# rig reads the emitted JSON and flies it with the high-level commander.
+#
+# Hardware constants below are DEFAULTS measured on the original rig. Re-fit them
+# from real flight logs with:  python -m planning.calibrate_noise
+# which writes configs/scenarios/crazyflie_calibration.yaml (overlaid at generate time).
+
+label: crazyflie_reach_avoid
+
+# --- Dynamics / hardware constants (single integrator, fixed altitude) ---
+dynamics: single_integrator
+hardware:
+  T: 10            # planning horizon = number of control steps (=> T+1 waypoints)
+  dt: 0.693        # mean inter-waypoint time [s]  (measured from commanded CSVs)
+  u_max: 0.52      # max inter-waypoint speed [m/s] (measured)
+  q_std: 0.01273   # per-step process-noise std [m]  (sqrt(mean diag Q_baseline))
+  z_height: 0.2    # constant flight altitude [m]
+
+# --- Initial belief (start pad) ---
+x0_mean: [0.0, -1.5]
+# Diagonal position covariance from measured Lighthouse static jitter
+# (sigma_x = 8.6 mm, sigma_y = 4.1 mm).
+x0_cov: [7.45e-5, 1.68e-5]
+
+# --- Environment: 3 rectangular obstacles + goal region ---
+obstacles:
+  - {x_range: [-0.25, 0.25], y_range: [-1.05, -0.85]}   # OBS-1
+  - {x_range: [-0.45, 0.05], y_range: [ 0.10,  0.35]}   # OBS-2
+  - {x_range: [ 0.20, 0.55], y_range: [-0.25,  0.10]}   # OBS-3
+
+goal:
+  x_range: [0.389, 0.589]
+  y_range: [0.55, 0.75]
+
+# --- Deterministic-condition path (the sine baseline that pdSTL warm-starts from) ---
+# 10 points from y=-start_0 to y=0.65, x = amp * sin(pi * y / start_0)
+sine_path:
+  start_0: 1.5
+  amp: 0.5
+  y_end: 0.65
+  n_points: 10
+
+# --- Planner overrides (merged on top of configs/planning.yaml) ---
+planner:
+  w_phi: 20.0
+  w_dist: 5.0
+  w_obs: 5.0
+  w_u: 0.1
+  w_du: 0.1
+  w_visit: 0.0
+  alpha: 0.90
+  max_iters: 1000
+  lr: 0.02
+
+# generate_waypoints.py writes the JSON handoff into the repo-level waypoints/ dir.

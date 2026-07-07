@@ -1,0 +1,6 @@
+[submodule "libs/irobot"]
+	path = libs/irobot
+	url = https://github.com/Bkdogbey/irobot.git
+[submodule "libs/probabilistic-dstl"]
+	path = libs/probabilistic-dstl
+	url = https://github.com/Bkdogbey/probabilistic-dstl.git
